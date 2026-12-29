@@ -455,13 +455,37 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.9}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.navwrap,.tools,#remind,.pop,.scrim,#saved,.colophon{display:none!important}body{background:#fff}body::before{display:none}.page{display:block!important;break-after:page}.book{box-shadow:none}.book::before{display:none}}
+
+/* Full-viewport journal opening */
+#gate.intro{position:fixed;inset:0;z-index:9999;overflow:hidden;display:grid;place-items:center;padding:0;background-color:#eee5d1;background-image:radial-gradient(ellipse at 50% 42%,#f6efdfe8 0,#eee4cfed 62%,#dfd0ae 100%),repeating-linear-gradient(2deg,#745b3310 0 1px,transparent 1px 5px);color:#302c21;font-family:var(--serif);isolation:isolate}
+#openingScene{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block}
+#gate.intro:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#f1e7d180,#f4ead180);opacity:0;transition:opacity 1.5s ease;z-index:2}
+#gate.intro.revealed:after{opacity:.12}
+.intro-copy{position:absolute;z-index:3;top:50%;left:50%;width:min(620px,86vw);transform:translate(-50%,-28%) translateY(16px);text-align:center;opacity:0;visibility:hidden;transition:opacity 1.2s ease,transform 1.2s ease,visibility 0s linear 1.2s;padding:22px 28px 24px;color:#263c2d;text-shadow:none}
+#gate.intro.revealed .intro-copy{background:linear-gradient(110deg,#f1e7d7de,#f7efdfe8);box-shadow:0 8px 35px #5e47251c;border:1px solid #a68c5a55}
+#gate.intro.revealed .intro-copy{opacity:1;visibility:visible;transform:translate(-50%,-28%);transition-delay:.15s, .15s, 0s}
+.intro-copy .intro-kicker{margin:0 0 8px;font:600 12px/1.3 var(--serif);letter-spacing:.21em;text-transform:uppercase;color:#536146}
+.intro-copy h2{margin:0;font:500 clamp(50px,7vw,88px)/.92 var(--display);letter-spacing:-.025em;color:#2c3429}
+.intro-copy h2 i{color:#31533b}
+.intro-copy .intro-sub{margin:14px 0 24px;font:italic 20px/1.4 var(--serif);color:#463e30}
+#gate.intro #gateMsg{margin:0 0 12px;font:italic 16px/1.4 var(--serif);color:#3d4536}
+#gate.intro #inBtn{min-height:52px;padding:13px 26px;border:1px solid #294731;border-radius:4px;background:#31553a;color:#fffdf7;box-shadow:0 4px 12px #21391d24;cursor:pointer;font:600 17px/1.2 var(--serif);transition:background .2s,transform .2s}
+#gate.intro #inBtn:hover{background:#294a32;transform:translateY(-1px)}
+#gate.intro #inBtn[hidden]{display:none}
+@media(max-width:640px){.intro-copy{top:57%;width:92vw;padding:12px 18px}.intro-copy h2{font-size:clamp(39px,11vw,60px)}.intro-copy .intro-sub{font-size:17px;margin-bottom:17px}#gate.intro #gateMsg{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#gate.intro:after,.intro-copy{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="gate" style="position:fixed;inset:0;z-index:9999;background:#efe8dd;color:#2a231c;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Georgia,serif">
- <h2>The Daily Journal</h2>
- <p id="gateMsg">Loading…</p>
- <button id="inBtn" hidden style="font:inherit;padding:12px 22px;border:1px solid #2a231c;border-radius:6px;background:#fff;color:#2a231c;cursor:pointer">Sign in with Google</button>
+<div id="gate" class="intro" aria-label="The Daily Journal opening">
+ <canvas id="openingScene" aria-hidden="true"></canvas>
+ <div class="intro-copy" aria-live="polite">
+  <p class="intro-kicker">A private space for becoming</p>
+  <h2>The Daily <i>Journal</i></h2>
+  <p class="intro-sub">One hundred and fifty days of closing the gap.</p>
+  <p id="gateMsg">Loading your journal…</p>
+  <button id="inBtn" hidden>Continue with Google</button>
+ </div>
 </div>
 <header class="mast">
  <div class="mast-top">
@@ -1171,6 +1195,44 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(grow);
 };
 </script>
 <script type="module">
+// Full-screen physical book opening. Firebase auth remains in its existing handler below.
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+(()=>{
+ const host=document.getElementById("gate"),canvas=document.getElementById("openingScene");
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene();scene.background=null;
+ const camera=new THREE.PerspectiveCamera(37,1,.1,120);camera.position.set(0,0,13);
+ scene.add(new THREE.HemisphereLight(0xffe7b8,0x24160c,1.15));
+ const warm=new THREE.DirectionalLight(0xffd59a,3.5);warm.position.set(-4,7,8);warm.castShadow=true;scene.add(warm);
+ const fill=new THREE.DirectionalLight(0x98805d,1.25);fill.position.set(5,-1,5);scene.add(fill);
+ const book=new THREE.Group();scene.add(book);
+ const coverArt=document.createElement("canvas");coverArt.width=1024;coverArt.height=1024;const cx=coverArt.getContext("2d");const cg=cx.createLinearGradient(0,0,1024,1024);cg.addColorStop(0,"#402514");cg.addColorStop(.48,"#6a4325");cg.addColorStop(1,"#2b1a10");cx.fillStyle=cg;cx.fillRect(0,0,1024,1024);
+ let seed=31;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<19000;i++){const x=rand()*1024,y=rand()*1024,a=.012+rand()*.07;cx.fillStyle=rand()>.52?`rgba(225,178,105,${a})`:`rgba(14,8,4,${a*1.5})`;cx.fillRect(x,y,1+rand()*6,1+rand()*2)}
+ cx.strokeStyle="#c19954";cx.lineWidth=9;cx.strokeRect(55,55,914,914);cx.strokeStyle="#a87d3e";cx.lineWidth=2;cx.strokeRect(75,75,874,874);cx.fillStyle="#d8bb82";cx.textAlign="center";cx.font="italic 66px Georgia";cx.fillText("The Daily Journal",512,470);cx.font="24px Georgia";cx.fillText("PRIVATE REFLECTIONS · EST. 2026",512,525);
+ const coverTex=new THREE.CanvasTexture(coverArt);coverTex.colorSpace=THREE.SRGBColorSpace;
+ const leather=new THREE.MeshStandardMaterial({map:coverTex,color:0x9c7042,roughness:.8,metalness:.04});const edges=new THREE.MeshStandardMaterial({color:0x3a2516,roughness:.8});
+ const coverPivot=new THREE.Group();book.add(coverPivot);const coverW=8.9,coverH=7.2;coverPivot.position.x=-coverW/2;
+ const front=new THREE.Mesh(new THREE.BoxGeometry(coverW,coverH,.42),[edges,edges,edges,edges,leather,edges]);front.position.x=coverW/2;front.castShadow=true;front.receiveShadow=true;coverPivot.add(front);
+ const spine=new THREE.Mesh(new THREE.BoxGeometry(.62,coverH,.5),edges);spine.position.set(.08,0,.06);spine.castShadow=true;coverPivot.add(spine);
+ const pageCanvas=document.createElement("canvas");pageCanvas.width=900;pageCanvas.height=1200;const pc=pageCanvas.getContext("2d");const pg=pc.createLinearGradient(0,0,900,0);pg.addColorStop(0,"#b59a68");pg.addColorStop(.08,"#eadbb4");pg.addColorStop(.94,"#f0e2bd");pg.addColorStop(1,"#b89a68");pc.fillStyle=pg;pc.fillRect(0,0,900,1200);for(let i=0;i<7800;i++){pc.fillStyle=`rgba(77,50,23,${rand()*.055})`;pc.fillRect(rand()*900,rand()*1200,1+rand()*3,1+rand()*2)}pc.fillStyle="#534331";pc.font="italic 34px Georgia";pc.fillText("My thoughts, my becoming…",84,156);pc.strokeStyle="rgba(74,56,36,.34)";pc.lineWidth=2;for(let y=225;y<1100;y+=52){pc.beginPath();pc.moveTo(78,y);pc.bezierCurveTo(300,y-5,500,y+7,820,y-2);pc.stroke()}const pageTex=new THREE.CanvasTexture(pageCanvas);pageTex.colorSpace=THREE.SRGBColorSpace;
+ const sheetMat=new THREE.MeshStandardMaterial({map:pageTex,roughness:.96,side:THREE.DoubleSide});const pages=[];const pageW=4.1,pageH=6.85;
+ for(let side of [-1,1])for(let i=0;i<3;i++){const pivot=new THREE.Group();pivot.position.set(0,0,.1+i*.025);book.add(pivot);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(pageW,pageH,16,14),sheetMat);mesh.position.x=side*pageW/2;mesh.rotation.y=side<0?Math.PI:0;mesh.castShadow=true;mesh.receiveShadow=true;pivot.add(mesh);pages.push({pivot,side,index:i})}
+ const leafGroup=new THREE.Group();scene.add(leafGroup);const shape=new THREE.Shape();shape.moveTo(0,-.32);shape.bezierCurveTo(-.45,-.08,-.34,.36,0,.43);shape.bezierCurveTo(.34,.36,.45,-.08,0,-.32);const autumn=new THREE.MeshStandardMaterial({color:0xb56b31,emissive:0x251006,emissiveIntensity:.28,roughness:.91,side:THREE.DoubleSide});leafGroup.add(new THREE.Mesh(new THREE.ShapeGeometry(shape,20),autumn));const midrib=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.7,5),new THREE.MeshStandardMaterial({color:0x55351d,roughness:1}));leafGroup.add(midrib);midrib.rotation.z=Math.PI/2;for(let side of [-1,1])for(let i=0;i<4;i++){const v=new THREE.Mesh(new THREE.CylinderGeometry(.006,.01,.23,4),new THREE.MeshStandardMaterial({color:0x624123}));v.position.set(side*.11,(i-1.5)*.12,.006);v.rotation.z=side*.58;leafGroup.add(v)}leafGroup.visible=false;
+ let started=performance.now(),w=1,h=1,phase="closed";const reducedOpen=()=>{phase="settled";host.classList.add("revealed");book.visible=false;leafGroup.visible=true;leafGroup.position.set(2.15,-.6,.8);leafGroup.rotation.set(.2,.1,4.3);leafGroup.scale.setScalar(1.25)};
+ function resize(){w=innerWidth;h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=h> w?15.5:13;camera.updateProjectionMatrix();const visibleH=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z,visibleW=visibleH*camera.aspect;const s=Math.min(visibleW/coverW,visibleH/coverH)*.96;book.scale.setScalar(s);book.position.z=1.1}
+ window.addEventListener("resize",resize);resize();
+ function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const t=(now-started)/1000;if(reduced.matches){reducedOpen()}else if(t<.35){phase="closed"}else if(t<3.8){phase="cover";const q=ease(THREE.MathUtils.clamp((t-.35)/3.45,0,1));coverPivot.rotation.y=-q*1.52;}
+ else if(t<5.7){phase="pages";coverPivot.rotation.y=-1.52;pages.forEach(p=>{const stagger=p.index*.18;const k=ease(THREE.MathUtils.clamp((t-3.8-stagger)/1.3,0,1));p.pivot.rotation.y=(p.side<0?1:-1)*(Math.PI/2)*(1-k)});leafGroup.visible=false;}
+ else if(t<7.65){phase="leaf";book.visible=false;leafGroup.visible=true;const f=THREE.MathUtils.clamp((t-5.7)/1.65,0,1);leafGroup.position.set(2.15+Math.sin(t*1.7)*.38,5.1-5.7*f,.8);leafGroup.rotation.set(.2,Math.sin(t*1.8)*.35,f*4.3+Math.sin(t*2.3)*.35);leafGroup.scale.setScalar(1.25)}
+ else{phase="settled";book.visible=false;leafGroup.visible=true;leafGroup.position.set(2.15,-.6,.8);leafGroup.rotation.set(.2,.1,4.3);leafGroup.scale.setScalar(1.25);host.classList.add("revealed")}
+ if(phase!=="settled")host.classList.remove("revealed");renderer.render(scene,camera)}
+ if(reduced.matches)reducedOpen();requestAnimationFrame(frame);reduced.addEventListener?.("change",()=>{if(reduced.matches)reducedOpen();else{started=performance.now();host.classList.remove("revealed")}});
+})();
+</script>
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import { getFirestore, doc, getDocFromServer, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
@@ -1226,6 +1288,10 @@ if (firebaseConfig.apiKey === "PASTE_HERE") {
   };
 
   $("inBtn").onclick = async () => {
+    if (location.protocol === "file:") {
+      say("Google sign-in works from the published journal site. Open myjournal-blond.vercel.app to continue.", true);
+      return;
+    }
     const provider = new GoogleAuthProvider();
     if (typeof window.open !== "function") {
       try { await signInWithRedirect(auth, provider); }
