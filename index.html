@@ -482,7 +482,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.9}
  <div class="intro-copy" aria-live="polite">
   <p class="intro-kicker">A private space for becoming</p>
   <h2>The Daily <i>Journal</i></h2>
-  <p class="intro-sub">One hundred and fifty days of closing the gap.</p>
+  <p class="intro-sub">Write it. Believe it. Become it.</p>
   <p id="gateMsg">Loading your journal…</p>
   <button id="inBtn" hidden>Continue with Google</button>
  </div>
@@ -504,7 +504,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.9}
  </div>
  <div class="mast-title">
   <h1>The Daily <i>Journal</i></h1>
-  <p class="tagline">One hundred and fifty days of closing the gap.</p>
+  <p class="tagline">Write it. Believe it. Become it.</p>
  </div>
  <div class="ledger" id="ledger">
   <div class="stat"><span class="kicker">Day</span><b id="sDay">001</b><span class="of" id="sOf">of 150</span></div>
@@ -1208,25 +1208,38 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
  const warm=new THREE.DirectionalLight(0xffd59a,3.5);warm.position.set(-4,7,8);warm.castShadow=true;scene.add(warm);
  const fill=new THREE.DirectionalLight(0x98805d,1.25);fill.position.set(5,-1,5);scene.add(fill);
  const book=new THREE.Group();scene.add(book);
- const coverArt=document.createElement("canvas");coverArt.width=1024;coverArt.height=1024;const cx=coverArt.getContext("2d");const cg=cx.createLinearGradient(0,0,1024,1024);cg.addColorStop(0,"#402514");cg.addColorStop(.48,"#6a4325");cg.addColorStop(1,"#2b1a10");cx.fillStyle=cg;cx.fillRect(0,0,1024,1024);
- let seed=31;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<19000;i++){const x=rand()*1024,y=rand()*1024,a=.012+rand()*.07;cx.fillStyle=rand()>.52?`rgba(225,178,105,${a})`:`rgba(14,8,4,${a*1.5})`;cx.fillRect(x,y,1+rand()*6,1+rand()*2)}
- cx.strokeStyle="#c19954";cx.lineWidth=9;cx.strokeRect(55,55,914,914);cx.strokeStyle="#a87d3e";cx.lineWidth=2;cx.strokeRect(75,75,874,874);cx.fillStyle="#d8bb82";cx.textAlign="center";cx.font="italic 66px Georgia";cx.fillText("The Daily Journal",512,470);cx.font="24px Georgia";cx.fillText("PRIVATE REFLECTIONS · EST. 2026",512,525);
+ const coverArt=document.createElement("canvas");coverArt.width=620;coverArt.height=1024;const cx=coverArt.getContext("2d");const cg=cx.createLinearGradient(0,0,620,1024);cg.addColorStop(0,"#402514");cg.addColorStop(.48,"#6a4325");cg.addColorStop(1,"#2b1a10");cx.fillStyle=cg;cx.fillRect(0,0,620,1024);
+ let seed=31;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<19000;i++){const x=rand()*620,y=rand()*1024,a=.012+rand()*.07;cx.fillStyle=rand()>.52?`rgba(225,178,105,${a})`:`rgba(14,8,4,${a*1.5})`;cx.fillRect(x,y,1+rand()*6,1+rand()*2)}
+ cx.strokeStyle="#c19954";cx.lineWidth=9;cx.strokeRect(40,40,540,944);cx.strokeStyle="#a87d3e";cx.lineWidth=2;cx.strokeRect(58,58,504,908);cx.fillStyle="#d8bb82";cx.textAlign="center";cx.font="italic 54px Georgia";cx.fillText("The Daily Journal",310,470);cx.font="20px Georgia";cx.fillText("PRIVATE REFLECTIONS · EST. 2026",310,525);
  const coverTex=new THREE.CanvasTexture(coverArt);coverTex.colorSpace=THREE.SRGBColorSpace;
  const leather=new THREE.MeshStandardMaterial({map:coverTex,color:0x9c7042,roughness:.8,metalness:.04});const edges=new THREE.MeshStandardMaterial({color:0x3a2516,roughness:.8});
- const coverPivot=new THREE.Group();book.add(coverPivot);const coverW=8.9,coverH=7.2;coverPivot.position.x=-coverW/2;
- const front=new THREE.Mesh(new THREE.BoxGeometry(coverW,coverH,.42),[edges,edges,edges,edges,leather,edges]);front.position.x=coverW/2;front.castShadow=true;front.receiveShadow=true;coverPivot.add(front);
- const spine=new THREE.Mesh(new THREE.BoxGeometry(.62,coverH,.5),edges);spine.position.set(.08,0,.06);spine.castShadow=true;coverPivot.add(spine);
- const pageCanvas=document.createElement("canvas");pageCanvas.width=900;pageCanvas.height=1200;const pc=pageCanvas.getContext("2d");const pg=pc.createLinearGradient(0,0,900,0);pg.addColorStop(0,"#b59a68");pg.addColorStop(.08,"#eadbb4");pg.addColorStop(.94,"#f0e2bd");pg.addColorStop(1,"#b89a68");pc.fillStyle=pg;pc.fillRect(0,0,900,1200);for(let i=0;i<7800;i++){pc.fillStyle=`rgba(77,50,23,${rand()*.055})`;pc.fillRect(rand()*900,rand()*1200,1+rand()*3,1+rand()*2)}pc.fillStyle="#534331";pc.font="italic 34px Georgia";pc.fillText("My thoughts, my becoming…",84,156);pc.strokeStyle="rgba(74,56,36,.34)";pc.lineWidth=2;for(let y=225;y<1100;y+=52){pc.beginPath();pc.moveTo(78,y);pc.bezierCurveTo(300,y-5,500,y+7,820,y-2);pc.stroke()}const pageTex=new THREE.CanvasTexture(pageCanvas);pageTex.colorSpace=THREE.SRGBColorSpace;
- const sheetMat=new THREE.MeshStandardMaterial({map:pageTex,roughness:.96,side:THREE.DoubleSide});const pages=[];const pageW=4.1,pageH=6.85;
- for(let side of [-1,1])for(let i=0;i<3;i++){const pivot=new THREE.Group();pivot.position.set(0,0,.1+i*.025);book.add(pivot);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(pageW,pageH,16,14),sheetMat);mesh.position.x=side*pageW/2;mesh.rotation.y=side<0?Math.PI:0;mesh.castShadow=true;mesh.receiveShadow=true;pivot.add(mesh);pages.push({pivot,side,index:i})}
- const leafGroup=new THREE.Group();scene.add(leafGroup);const shape=new THREE.Shape();shape.moveTo(0,-.32);shape.bezierCurveTo(-.45,-.08,-.34,.36,0,.43);shape.bezierCurveTo(.34,.36,.45,-.08,0,-.32);const autumn=new THREE.MeshStandardMaterial({color:0xb56b31,emissive:0x251006,emissiveIntensity:.28,roughness:.91,side:THREE.DoubleSide});leafGroup.add(new THREE.Mesh(new THREE.ShapeGeometry(shape,20),autumn));const midrib=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.7,5),new THREE.MeshStandardMaterial({color:0x55351d,roughness:1}));leafGroup.add(midrib);midrib.rotation.z=Math.PI/2;for(let side of [-1,1])for(let i=0;i<4;i++){const v=new THREE.Mesh(new THREE.CylinderGeometry(.006,.01,.23,4),new THREE.MeshStandardMaterial({color:0x624123}));v.position.set(side*.11,(i-1.5)*.12,.006);v.rotation.z=side*.58;leafGroup.add(v)}leafGroup.visible=false;
+ const coverW=4.35,coverH=7.2,pageW=4.1,pageH=6.85;
+ const back=new THREE.Mesh(new THREE.BoxGeometry(coverW,coverH,.16),edges);back.position.set(coverW/2,0,-.42);book.add(back);
+ const spine=new THREE.Mesh(new THREE.BoxGeometry(.2,coverH,.5),edges);spine.position.set(-.06,0,-.25);book.add(spine);
+ const endpaper=new THREE.MeshStandardMaterial({color:0xcdb88a,roughness:.95});
+ const coverPivot=new THREE.Group();book.add(coverPivot);
+ const front=new THREE.Mesh(new THREE.BoxGeometry(coverW,coverH,.16),[edges,edges,edges,edges,leather,endpaper]);front.position.x=coverW/2;front.castShadow=true;coverPivot.add(front);
+ const pageCanvas=document.createElement("canvas");pageCanvas.width=900;pageCanvas.height=1200;const pc=pageCanvas.getContext("2d");const pg=pc.createLinearGradient(0,0,900,0);pg.addColorStop(0,"#b59a68");pg.addColorStop(.08,"#eadbb4");pg.addColorStop(.94,"#f0e2bd");pg.addColorStop(1,"#b89a68");pc.fillStyle=pg;pc.fillRect(0,0,900,1200);for(let i=0;i<7800;i++){pc.fillStyle=`rgba(77,50,23,${rand()*.055})`;pc.fillRect(rand()*900,rand()*1200,1+rand()*3,1+rand()*2)}pc.strokeStyle="rgba(74,56,36,.34)";pc.lineWidth=2;for(let y=225;y<1100;y+=52){pc.beginPath();pc.moveTo(78,y);pc.bezierCurveTo(300,y-5,500,y+7,820,y-2);pc.stroke()}const pageTex=new THREE.CanvasTexture(pageCanvas);pageTex.colorSpace=THREE.SRGBColorSpace;
+ const titleCanvas=document.createElement("canvas");titleCanvas.width=900;titleCanvas.height=1200;const tc=titleCanvas.getContext("2d");tc.drawImage(pageCanvas,0,0);tc.fillStyle="#534331";tc.font="italic 34px Georgia";tc.fillText("My thoughts, my becoming…",84,156);const titleTex=new THREE.CanvasTexture(titleCanvas);titleTex.colorSpace=THREE.SRGBColorSpace;
+ const sheetMat=new THREE.MeshStandardMaterial({map:pageTex,roughness:.96,side:THREE.DoubleSide});
+ const paperEdge=new THREE.MeshStandardMaterial({color:0xd9c79c,roughness:1}),titlePage=new THREE.MeshStandardMaterial({map:titleTex,roughness:.96});
+ const block=new THREE.Mesh(new THREE.BoxGeometry(pageW,pageH,.22),[paperEdge,paperEdge,paperEdge,paperEdge,titlePage,paperEdge]);block.position.set(pageW/2,0,-.23);block.receiveShadow=true;book.add(block);
+ const pages=[];for(let i=0;i<5;i++){const geo=new THREE.PlaneGeometry(pageW,pageH,24,2);geo.translate(pageW/2,0,0);const mesh=new THREE.Mesh(geo,sheetMat);mesh.frustumCulled=false;book.add(mesh);pages.push({geo,base:geo.attributes.position.array.slice(),index:i})}
+ // k=0: flat on the right. k=1: flat on the left. The free edge lags, so the page curls.
+ function turn(p,k){const pos=p.geo.attributes.position,from=-.1-p.index*.003,to=-.112+p.index*.003,z=from+(to-from)*k;
+  for(let v=0;v<pos.count;v++){const x=p.base[v*3],a=Math.PI*k-Math.sin(Math.PI*k)*.45*(x/pageW);pos.setXYZ(v,x*Math.cos(a),p.base[v*3+1],z+x*Math.sin(a))}
+  pos.needsUpdate=true;p.geo.computeVertexNormals()}
+ // cover: 0 closed, 1 open. Pages only start once it is 1.
+ function pose(cover,t){coverPivot.rotation.y=-Math.PI*cover;coverPivot.position.z=-.34*cover;book.position.x=-(coverW/2)*book.scale.x*(1-cover);
+  pages.forEach(p=>turn(p,.5-.5*Math.cos(Math.PI*THREE.MathUtils.clamp((t-2.5-p.index*.55)/2.2,0,1))))}
+ const leafGroup=new THREE.Group();scene.add(leafGroup);const shape=new THREE.Shape();shape.moveTo(0,-.32);shape.bezierCurveTo(-.45,-.08,-.34,.36,0,.43);shape.bezierCurveTo(.34,.36,.45,-.08,0,-.32);const autumn=new THREE.MeshStandardMaterial({color:0xb56b31,emissive:0x251006,emissiveIntensity:.28,roughness:.91,side:THREE.DoubleSide});leafGroup.add(new THREE.Mesh(new THREE.ShapeGeometry(shape,20),autumn));const midrib=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.7,5),new THREE.MeshStandardMaterial({color:0x55351d,roughness:1}));leafGroup.add(midrib);midrib.rotation.z=Math.PI/2;for(let side of [-1,1])for(let i=0;i<4;i++){const v=new THREE.Mesh(new THREE.CylinderGeometry(.006,.01,.23,4),new THREE.MeshStandardMaterial({color:0x624123}));v.position.set(side*.11,(i-1.5)*.12,.006);v.rotation.z=side*.58;leafGroup.add(v)}leafGroup.traverse(o=>{if(o.isMesh){o.material.depthTest=false;o.renderOrder=o.material===autumn?10:11}});leafGroup.visible=false;
  let started=performance.now(),w=1,h=1,phase="closed";const reducedOpen=()=>{phase="settled";host.classList.add("revealed");book.visible=false;leafGroup.visible=true;leafGroup.position.set(2.15,-.6,.8);leafGroup.rotation.set(.2,.1,4.3);leafGroup.scale.setScalar(1.25)};
- function resize(){w=innerWidth;h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=h> w?15.5:13;camera.updateProjectionMatrix();const visibleH=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z,visibleW=visibleH*camera.aspect;const s=Math.min(visibleW/coverW,visibleH/coverH)*.96;book.scale.setScalar(s);book.position.z=1.1}
+ function resize(){w=innerWidth;h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=h> w?15.5:13;camera.updateProjectionMatrix();const visibleH=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z,visibleW=visibleH*camera.aspect;const s=Math.min(visibleW/(2*coverW),visibleH/coverH)*.86;book.scale.setScalar(s);book.position.z=1.1}
  window.addEventListener("resize",resize);resize();
  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
- function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const t=(now-started)/1000;if(reduced.matches){reducedOpen()}else if(t<.35){phase="closed"}else if(t<3.8){phase="cover";const q=ease(THREE.MathUtils.clamp((t-.35)/3.45,0,1));coverPivot.rotation.y=-q*1.52;}
- else if(t<5.7){phase="pages";coverPivot.rotation.y=-1.52;pages.forEach(p=>{const stagger=p.index*.18;const k=ease(THREE.MathUtils.clamp((t-3.8-stagger)/1.3,0,1));p.pivot.rotation.y=(p.side<0?1:-1)*(Math.PI/2)*(1-k)});leafGroup.visible=false;}
- else if(t<7.65){phase="leaf";book.visible=false;leafGroup.visible=true;const f=THREE.MathUtils.clamp((t-5.7)/1.65,0,1);leafGroup.position.set(2.15+Math.sin(t*1.7)*.38,5.1-5.7*f,.8);leafGroup.rotation.set(.2,Math.sin(t*1.8)*.35,f*4.3+Math.sin(t*2.3)*.35);leafGroup.scale.setScalar(1.25)}
+ // The leaf falls while the cover opens and the pages turn, and lands as the last page does.
+ function fall(t){const f=THREE.MathUtils.clamp((t-.6)/6.3,0,1),sway=1-f;leafGroup.visible=t>.6;leafGroup.position.set(2.15+Math.sin(f*9)*.7*sway,5.1-5.7*f,.8);leafGroup.rotation.set(.2,.1+Math.sin(f*11)*.6*sway,f*4.3+Math.sin(f*13)*.5*sway);leafGroup.scale.setScalar(1.25)}
+ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const t=(now-started)/1000;if(reduced.matches){reducedOpen()}else if(t<7.2){phase=t<.6?"closed":t<2.5?"cover":"pages";book.visible=true;pose(ease(THREE.MathUtils.clamp((t-.6)/1.8,0,1)),t);fall(t)}
  else{phase="settled";book.visible=false;leafGroup.visible=true;leafGroup.position.set(2.15,-.6,.8);leafGroup.rotation.set(.2,.1,4.3);leafGroup.scale.setScalar(1.25);host.classList.add("revealed")}
  if(phase!=="settled")host.classList.remove("revealed");renderer.render(scene,camera)}
  if(reduced.matches)reducedOpen();requestAnimationFrame(frame);reduced.addEventListener?.("change",()=>{if(reduced.matches)reducedOpen();else{started=performance.now();host.classList.remove("revealed")}});
