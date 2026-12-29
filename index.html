@@ -1194,10 +1194,6 @@ const firebaseConfig = {
   measurementId: "G-NWC6LKK9E3"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-
 const $ = id => document.getElementById(id);
 const say = (text, button) => { $("gateMsg").textContent = text; $("inBtn").hidden = !button; };
 
