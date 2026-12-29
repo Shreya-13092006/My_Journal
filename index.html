@@ -1172,7 +1172,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(grow);
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import { getFirestore, doc, getDocFromServer, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 // PASTE YOUR CONFIG HERE (replace this whole block)
@@ -1225,7 +1225,21 @@ if (firebaseConfig.apiKey === "PASTE_HERE") {
     timer = setTimeout(upload, 1500);
   };
 
-  $("inBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => say(e.message, true));
+  $("inBtn").onclick = async () => {
+    const provider = new GoogleAuthProvider();
+    if (typeof window.open !== "function") {
+      try { await signInWithRedirect(auth, provider); }
+      catch (e) { say(e.message, true); }
+      return;
+    }
+    try { await signInWithPopup(auth, provider); }
+    catch (e) {
+      if (/window\.open is not a function/i.test(String(e && e.message))) {
+        try { await signInWithRedirect(auth, provider); }
+        catch (redirectError) { say(redirectError.message, true); }
+      } else say(e.message, true);
+    }
+  };
 
   $("outBtn").onclick = async () => {
     if (!await upload() && !confirm("Some changes are not synced yet. Sign out anyway?")) return;
