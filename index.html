@@ -494,6 +494,27 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.9}
 #margin .log{min-height:60px;max-height:none;overflow:visible}
 #margin .ask{position:sticky;bottom:-12px;background:var(--paper);padding:8px 0 12px}
 @media print{#margin,#marginBtn{display:none}}
+
+.wtop{background:linear-gradient(160deg,rgba(238,143,107,.14),rgba(143,179,201,.12) 55%,rgba(143,191,122,.12)),var(--paper)}
+.wtop h2{margin:0 0 12px;text-align:center}
+.wtop .act{justify-content:center}
+.wsum{--c:#8fbf7a;display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0}
+.wsum span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font-size:34px;border:4px solid var(--c)}
+.wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px}
+.wday{--c:#999;text-align:center}
+.wbar{width:min(34px,100%);margin:0 auto;height:110px;display:flex;align-items:flex-end;border-radius:99px;background:var(--well);overflow:hidden}
+.wbar i{display:block;width:100%;border-radius:99px;background:var(--c);transition:height .6s}
+.wface{display:block;font-size:22px;margin-top:4px}.wday.none{opacity:.55}.wday b{font-size:13px}
+.wfeel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.wfeel span{padding:4px 12px;border-radius:99px;background:rgba(238,143,107,.22)}
+.wfeel span:nth-child(3n+2){background:rgba(143,179,201,.28)}.wfeel span:nth-child(3n){background:rgba(143,191,122,.28)}
+.wkin h5{margin-top:14px;padding-left:10px;border-left:4px solid #8fbf7a}
+.wkin h5:nth-of-type(2){border-color:#7d8fc4}.wkin h5:nth-of-type(3){border-color:#d9b45b}.wkin h5:nth-of-type(n+4){border-color:#ee8f6b}
+.wmore{margin-top:18px}.wmore summary{cursor:pointer;text-align:center;font-style:italic;padding:10px;color:var(--mute)}
+.hsteps h2{text-align:center;margin:0}.hsub{text-align:center;font-style:italic;color:var(--mute);margin:8px 0 18px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.howc{--c:#ee8f6b;display:block;text-align:center;padding:20px 14px;border-radius:18px;border:1px solid var(--rule);border-top:6px solid var(--c);color:inherit;text-decoration:none;transition:translate .2s}
+.howc:hover{translate:0 -4px}.howc span{display:block;font-size:42px}.howc b{display:block;font-size:19px;margin:6px 0}.howc p{margin:0;color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -747,7 +768,7 @@ WB("What I’ll improve","One change to carry into next week.","imp",4)+
 '<div class="folio orn"><b>✦</b></div></div></div>';
 function setWk(n){wk=Math.min(MAXW,Math.max(1,n));var a=(wk-1)*7;
  $("wlab").innerHTML='<b>Week '+pad(wk)+'</b> · Days '+(a+1)+'–'+(a+7)+' · '+fmt(addDays(st(),a))+' – '+fmt(addDays(st(),a+6));
- $("rhw").textContent="Week "+pad(wk);fill()}
+ $("rhw").textContent="Week "+pad(wk);fill();showWeek()}
 $("wprev").onclick=function(){setWk(wk-1)};
 $("wnext").onclick=function(){setWk(wk+1)};
 
@@ -780,15 +801,15 @@ Q("d1a","Where am I in my life right now?","",9)+
 Q("d1b","Where do I hope to be when I read this back, once I finish this journal on day 150?","",9)+
 '<div class="folio">Sealed until day 150.</div></div></div>';
 
-$("p-howto").innerHTML='<div class="book two guide"><div class="leaf">'+RH("The Daily Journal","Start here")+
-TITLE("A guide to the practice",'<h2 class="cap">How to use for <i>best results</i></h2>')+
-'<h3>The weekly spread, every 7 days</h3><p>Use short bullet points in both columns, and read across the whole week for patterns instead of judging single days. The left column is what moved your goals forward. The right is what didn’t work and why. Be honest about whether it was a good week or a hard one, so you adjust the plan instead of repeating the same cycle.</p>'+
-'<div class="eg">Moved me forward: “Finished the video edit I’d put off for three days. Sent the proposal.”<br>Didn’t work: “Checked email before deep work. I reach for admin when the real task makes me anxious.”</div>'+
-'<h3>The monthly spread, every 30 days</h3><p>Write in the third person, “she” instead of “I”. The distance lets you be honest without self-judgement. Pull your Portfolio of proof entries from the left column of your four weekly reviews, and write about who you showed yourself to be, not only what got done.</p>'+
-'<div class="eg">Story: “She started strong, slipped back into old habits in week three, then returned on day 22 and finished what she began.”<br>Proof: “Sent the pitch she’d been circling for a month.”</div></div>'+
-'<div class="leaf">'+RH("Five months","The rules")+'<h3>Three rules for five months</h3><ol><li>Do the journal before anything else each morning, before email and messages. The clarity sets the tone for your day and your first win.</li><li>Write honestly. The answer you least want to write is usually the one that changes things. Specific, truthful answers are worth far more than vague ones.</li><li>If you miss a day, come back the next morning. The journal doesn’t reset and neither does your progress.</li></ol>'+
-'<h3>Where to start</h3><ol><li>Fill in your energy profile and your obsessions, once.</li><li>Write Day one.</li><li>Open Daily each morning. When a week or month ends, the journal will remind you to do the review. Tap the bell to get reminders on your phone too.</li></ol>'+
-'<div class="folio orn"><b>✦</b></div></div></div>';
+(function(){
+ var card=function(c,icon,title,text,link){return '<a class="howc" href="#'+link+'" style="--c:'+c+'"><span aria-hidden="true">'+icon+'</span><b>'+title+'</b><p>'+text+'</p></a>'};
+ $("p-howto").innerHTML='<div class="book"><div class="leaf hsteps"><h2>How it <i>works</i></h2><p class="hsub">A few minutes a day. That’s it.</p><div class="hgrid">'+
+ card("#ee8f6b","🎯","1. Set your goal","Do this once: say what you want and when you work best.","obsessions")+
+ card("#d9b45b","☀️","2. Write each day","Tap your mood, pick three wins, add a few honest lines.","daily")+
+ card("#8fbf7a","📊","3. See your week","Margin reads your week and shows how you’ve been feeling.","weekly")+
+ card("#7d8fc4","🌙","4. Look back monthly","Write a short story of who you were this month.","monthly")+
+ '</div><p class="hsub">Need to talk? Tap the little robot. 🤖</p></div></div>';
+})();
 
 /* ---------- due reviews ---------- */
 var WK=["fwd","nope","rec","out","rule","imp"],MK=["story","gap","settle","promise","pf1","pf2","pf3","pfn1","pfn2","pfn3"];
@@ -798,11 +819,11 @@ function pending(){
  var n=dnum(today),mw=Math.min(MAXW,Math.floor(n/7)),mm=Math.min(MAXM,Math.floor(n/30));
  if(n>=150){mw=MAXW;mm=MAXM}
  for(var x=mm;x>=1;x--)if(!filled("mo"+x+".",MK))out.push({kind:"mo",n:x,key:"mo"+x});
- for(var y=mw;y>=1;y--)if(!filled("wk"+y+".",WK))out.push({kind:"wk",n:y,key:"wk"+y});
+ for(var y=mw;y>=1;y--)if(!filled("wk"+y+".",WK)&&!data["wk"+y+".ai"])out.push({kind:"wk",n:y,key:"wk"+y});
  return out;
 }
 function copy(it){
- if(it.kind==="wk"){var a=(it.n-1)*7;return{e:"Week "+pad(it.n)+" complete",t:"Time for your weekly review",s:"Days "+(a+1)+"–"+(a+7)+" · look across the week for patterns",p:"Seven days written. Take ten quiet minutes to note what moved you forward, and what didn’t."}}
+ if(it.kind==="wk"){var a=(it.n-1)*7;return{e:"Week "+pad(it.n)+" complete",t:"See how your week went",s:"Days "+(a+1)+"–"+(a+7)+" · look across the week for patterns",p:"Let Margin read your week and show how you’ve been feeling."}}
  return{e:"Month "+pad(it.n)+" complete",t:"Time for your monthly identity",s:"Thirty days · tell the honest story of who you were",p:"A whole month behind you. Write who you showed yourself to be, and the promise for the next one."};
 }
 function go(it){
@@ -815,7 +836,7 @@ function go(it){
 var shown=[];
 function remind(){
  var p=pending(),el=$("remind");shown=p.slice(0,3);
- el.innerHTML=shown.map(function(it,i){var c=copy(it);return '<div class="rcard"><span class="star" aria-hidden="true">✦</span><div class="tx"><b>'+c.e+'</b><span>'+c.s+'</span></div><button class="btn pri" data-i="'+i+'">Write it</button></div>'}).join("");
+ el.innerHTML=shown.map(function(it,i){var c=copy(it);return '<div class="rcard"><span class="star" aria-hidden="true">✦</span><div class="tx"><b>'+c.e+'</b><span>'+c.s+'</span></div><button class="btn pri" data-i="'+i+'">Open</button></div>'}).join("");
  el.hidden=!p.length;
  var aw=p.some(function(x){return x.kind==="wk"}),am=p.some(function(x){return x.kind==="mo"});
  $("dotW").hidden=!aw;$("dotM").hidden=!am;$("bellDot").hidden=!p.length;
@@ -869,7 +890,7 @@ $("icsBtn").onclick=function(){
  var s=st(),url=location.href.split("#")[0],now=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
  function ev(id,start,rule,sum,desc){return["BEGIN:VEVENT","UID:"+id+"-"+s+"@daily-journal","DTSTAMP:"+now,"DTSTART:"+start.replace(/-/g,"")+"T190000","DURATION:PT30M",rule,"SUMMARY:"+esc(sum),"DESCRIPTION:"+esc(desc+(/^https?:/.test(url)?" "+url:"")),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(sum),"TRIGGER:PT0M","END:VALARM","END:VEVENT"].join("\r\n")}
  download("journal-reminders.ics",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//The Daily Journal//EN","CALSCALE:GREGORIAN",
-  ev("weekly",addDays(s,6),"RRULE:FREQ=WEEKLY;COUNT="+MAXW,"✦ Weekly review — The Daily Journal","Your week is complete. Open your journal and fill in the weekly review."),
+  ev("weekly",addDays(s,6),"RRULE:FREQ=WEEKLY;COUNT="+MAXW,"✦ Weekly review — The Daily Journal","Your week is complete. Open your journal to see how it went."),
   ev("monthly",addDays(s,29),"RRULE:FREQ=DAILY;INTERVAL=30;COUNT="+MAXM,"✦ Monthly identity — The Daily Journal","Your month is complete. Open your journal and write your monthly identity spread."),
   "END:VCALENDAR"].join("\r\n"),"text/calendar;charset=utf-8");
 };
@@ -1021,14 +1042,15 @@ async function doRead(){
 function curWk(){return Math.max(1,Math.min(MAXW,Math.ceil(dnum(today)/7)))}
 function weekHTML(r,n){
  var L=function(t,a){a=(a||[]).filter(str);return a.length?'<h5>'+t+'</h5><ul>'+a.slice(0,4).map(function(x){return '<li>'+hx(x)+'</li>'}).join("")+'</ul>':''};
- return '<div class="insight"><div class="top"><span class="kicker">Week '+pad(n)+' · patterns</span></div><p class="lead">'+hx(r.summary)+'</p>'+
+ var em=(r.emotions||[]).filter(str).slice(0,5);
+ return '<div class="insight wkin">'+(em.length?'<div class="wfeel">'+em.map(function(x){return '<span>'+hx(x)+'</span>'}).join("")+'</div>':'')+'<div class="top"><span class="kicker">Week '+pad(n)+' · patterns</span></div><p class="lead">'+hx(r.summary)+'</p>'+
  L("What lifted you",r.lifted)+L("What drained you",r.drained)+L("Patterns",r.patterns)+
  (str(r.focus)?'<h5>Focus for next week</h5><p class="step">'+hx(r.focus)+'</p>':'')+
  (str(r.care)?'<h5>Looking after yourself</h5><p>'+hx(r.care)+'</p>':'')+'</div>';
 }
-function showWeek(){var n=curWk(),r=data["wk"+n+".ai"];$("weekOut").innerHTML=r?weekHTML(r,n):'';$("weekGo").textContent=r?"Read the week again":"Read this week"}
+function showWeek(){drawWeek();var n=wk,r=data["wk"+n+".ai"];$("weekOut").innerHTML=r?weekHTML(r,n):'';$("weekGo").textContent=r?"✨ Analyse again":"✨ Analyse my week"}
 async function doWeek(){
- var n=curWk(),a=(n-1)*7,lines=[],all="";
+ var n=wk,a=(n-1)*7,lines=[],all="";
  for(var i=0;i<7;i++){var d=addDays(st(),a+i);if(d>today)break;var t=dayText(d,170),r=data[d+".ai"];
   if(!t)continue;all+=t;
   lines.push("— "+fmt(d,{weekday:"long"})+" (day "+(a+i+1)+")\n"+(r&&r.summary?"Margin’s earlier reading: "+clip(r.summary,200)+"\n":"")+clip(t,900))}
@@ -1037,9 +1059,25 @@ async function doWeek(){
  if(RISK.test(all+wv.join(" ")))showSafe();
  var user=(profile()?"About the writer:\n"+profile()+"\n\n":"")+"Week "+n+" of their journal:\n"+lines.join("\n").slice(0,6200)+(wv.length?"\n\nTheir own weekly review notes: "+clip(wv.join(" | "),500):"");
  setBusy(true);$("weekOut").innerHTML='<p class="fine">Margin is reading the week…</p>';
- try{var r2=await askJSON("week",user);r2.at=Date.now();data["wk"+n+".ai"]=r2;persist();if(r2.concern==="high")showSafe();showWeek()}
+ try{var r2=await askJSON("week",user);r2.at=Date.now();data["wk"+n+".ai"]=r2;persist();if(r2.concern==="high")showSafe();if(wk===n)showWeek()}
  catch(e){$("weekOut").innerHTML=quiet(e)?QUIET(e):'<p class="fine">Margin couldn’t finish that ('+hx(e&&e.message||e)+'). Try again.</p>'}
  setBusy(false);
+}
+
+/* ----- week at a glance ----- */
+var FACES=["😔","🙁","😐","🙂","😄"],TINTS=["#7d8fc4","#8fb3c9","#d9b45b","#8fbf7a","#ee8f6b"];
+function drawWeek(){
+ var el=$("wkviz");if(!el)return;
+ var a=(wk-1)*7,ai=(data["wk"+wk+".ai"]||{}).days||[],html="",vals=[];
+ for(var i=0;i<7;i++){
+  var d=addDays(st(),a+i),name=fmt(d,{weekday:"long"}),m=moodOf(d),est=false;
+  if(!m){var hit=ai.filter(function(x){return String(x.day).toLowerCase().indexOf(name.toLowerCase())===0})[0];
+   var r=hit||data[d+".ai"];if(r&&r.mood){m=Math.max(1,Math.min(5,Math.round(1+(r.mood-1)*4/9)));est=true}}
+  if(m)vals.push(m);
+  html+='<div class="wday'+(m?'':' none')+'"'+(m?' style="--c:'+TINTS[m-1]+'"':'')+' title="'+name+': '+(m?MOODS[m-1]+(est?" (Margin’s estimate)":""):"no mood yet")+'"><div class="wbar"><i style="height:'+(m?m*20:6)+'%"></i></div><span class="wface">'+(m?FACES[m-1]:"·")+'</span><b>'+name.slice(0,3)+'</b></div>';
+ }
+ var v=vals.length?Math.round(avg(vals)):0;
+ el.innerHTML='<div class="wsum"'+(v?' style="--c:'+TINTS[v-1]+'"':'')+'><span>'+(v?FACES[v-1]:"🌱")+'</span><p>'+(v?'Mostly <b>'+MOODS[v-1].toLowerCase()+'</b> this week':'Write a few lines, then let Margin read your week')+'</p></div><div class="wgrid">'+html+'</div>';
 }
 
 /* ----- chat ----- */
@@ -1116,6 +1154,16 @@ function openChat(open){
  ["safe","eng","log","quick"].forEach(function(id){box.lastChild.appendChild($(id))});
  var rest=$("askIn").closest(".ask");while(rest){var next=rest.nextElementSibling;box.lastChild.appendChild(rest);rest=next}
  btn.type="button";btn.id="marginBtn";btn.innerHTML=BOT;btn.setAttribute("aria-label","Chat with Margin");btn.title="Chat with Margin";btn.setAttribute("aria-expanded","false");
+ /* weekly page: Margin's analysis on top, hand-written notes tucked away */
+ var wp=$("p-weekly"),manual=wp.querySelector(".book"),top=document.createElement("div"),more=document.createElement("details");
+ var part=$("weekGo");while(part.parentNode!==leaves[0])part=part.parentNode;
+ top.className="book";top.innerHTML='<div class="leaf wtop"><h2>Your week, <i>at a glance</i></h2><div id="wkviz"></div></div>';
+ var card=top.firstChild;card.insertBefore(wp.querySelector("#wlab").parentNode,card.querySelector("#wkviz"));
+ card.appendChild($("weekGo").parentNode);card.appendChild($("weekOut"));part.remove();
+ card.querySelector("#weekGo").className="btn pri";
+ more.className="wmore";more.innerHTML="<summary>Write my own notes (optional)</summary>";
+ wp.insertBefore(top,manual);wp.insertBefore(more,manual);more.appendChild(manual);
+ more.addEventListener("toggle",grow);
  mood.className="book";mood.style.marginTop="24px";mood.appendChild(leaves[0]);
  $("p-weekly").appendChild(mood);document.body.appendChild(box);document.body.appendChild(btn);$("p-mind").remove();
  btn.onclick=function(){openChat(box.hidden)};
