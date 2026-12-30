@@ -475,8 +475,17 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.9}
 @media(max-width:640px){.intro-copy{top:57%;width:92vw;padding:12px 18px}.intro-copy h2{font-size:clamp(39px,11vw,60px)}.intro-copy .intro-sub{font-size:17px;margin-bottom:17px}#gate.intro #gateMsg{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#gate.intro:after,.intro-copy{transition:none!important}}
 
-#marginBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;border:0;border-radius:999px;padding:13px 20px;background:#e0997c;color:#201a16;font:600 17px/1 Georgia,serif;box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer}
-#margin{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100vh - 100px));display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--rule-2);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+#marginBtn{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;width:72px;height:72px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));animation:botfloat 3s ease-in-out infinite}
+#marginBtn .bot{width:100%;height:100%;display:block}
+#marginBtn:hover{transform:scale(1.08)}
+#margin .mhead .bot{width:30px;height:30px;align-self:center}
+.bot .eyes{transform-origin:32px 33px;animation:botblink 4.5s infinite}
+.mnote{font-size:12px;text-align:center}
+#margin #eng{display:none}
+@keyframes botfloat{50%{translate:0 -6px}}
+@keyframes botblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){#marginBtn,.bot .eyes{animation:none}}
+#margin{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 116px));display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--rule-2);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
 #margin[hidden]{display:none}
 #margin .mhead{display:flex;align-items:baseline;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule)}
 #margin .mhead span{flex:1;font-style:italic;color:var(--mute);font-size:14px}
@@ -921,20 +930,11 @@ function trendText(){
 function clean(s){return String(s||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/^[\s\S]*?<\/think>/,"").trim()}
 
 /* ----- companion service (OpenAI, through /api/companion) ----- */
-function renderEngine(){
- var el=$("eng");if(!el)return;
- if(data._aiConsent){el.className="engine ok";el.innerHTML='<span class="live" aria-hidden="true"></span><p>Margin is on. What you send or ask it to read goes to OpenAI.</p><button class="btn ghost sm" id="engOff">Turn off</button>';return}
- el.className="engine";el.innerHTML='<h4>Meet Margin, your companion</h4><p>Margin listens, reads the tone of your writing and offers support. To reply, it sends your message, or the page you ask it to read, with your goal and recent moods, to OpenAI. Your journal is saved to your account in our database.</p><div class="act"><button class="btn pri" id="engGo">Turn Margin on</button></div>';
-}
-function onEngClick(ev){
- var t=ev.target.closest("button");if(!t)return;
- if(t.id==="engGo"){data._aiConsent=true;persist();renderEngine()}
- if(t.id==="engOff"){delete data._aiConsent;persist();renderEngine()}
-}
+function renderEngine(){}
+function onEngClick(){}
 function quiet(e){return e&&e.message==="setup"}
 async function ask(mode,context,messages){
- if(!data._aiConsent){openChat(true);throw new Error("setup")}
- var token=window.getIdToken&&await window.getIdToken();
+  var token=window.getIdToken&&await window.getIdToken();
  if(!token)throw new Error("Sign in on the published site to use Margin.");
  var r=await fetch("/api/companion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({mode:mode,context:context,messages:messages})});
  var j=await r.json().catch(function(){return{}});
@@ -944,7 +944,7 @@ async function ask(mode,context,messages){
 async function askJSON(mode,user){return JSON.parse(await ask(mode,"",[{role:"user",content:user}]))}
 function setBusy(b){AI.busy=b;["readGo","weekGo","askGo"].forEach(function(id){var e=$(id);if(e)e.disabled=b});var q=document.querySelectorAll("#quick button");for(var i=0;i<q.length;i++)q[i].disabled=b}
 
-function QUIET(e){return '<p class="fine">Turn Margin on first: open the Talk to Margin button.</p>'}
+function QUIET(e){return '<p class="fine">Turn Margin on first: tap the robot to chat with Margin.</p>'}
 /* ----- safety ----- */
 function showSafe(){var s=$("safe");if(s){s.hidden=false;openChat(true)}}
 
@@ -1079,7 +1079,7 @@ $("p-mind").innerHTML='<div class="book two"><div class="leaf">'+RH("The Daily J
 TITLE("A quiet voice in the margins",'<h2>Mind &amp; <i>mood</i></h2>')+
 '<p class="lede">How you feel shapes how you work. Check in each morning on the Daily page, and here you can see how your mood moves, what lifts it and what drains it. Margin, your private companion, can read a day or a whole week and talk things through.</p>'+
 P("The last fourteen days","Your morning check-ins, with Margin’s readings beside them.",'<div class="chart" id="chart"></div><div class="legend"><span><i class="l1"></i>Your check-in</span><span><i class="l2"></i>Margin’s reading</span></div><ul class="facts" id="facts"></ul>',"flush")+
-P("Read a day","Margin reads one day’s entry: your mood, what sits underneath it, and one small next step.",
+P("Read a day","Margin, an AI by OpenAI, reads one day’s entry: your mood, what sits underneath it, and one small next step.",
  '<div class="pager"><button class="rnd" id="rdprev" aria-label="Previous day">‹</button><span class="day" id="rdlab"></span><button class="rnd" id="rdnext" aria-label="Next day">›</button></div><div class="act"><button class="btn pri" id="readGo">Read this day</button></div><div id="readOut"></div>',"flush")+
 P("Read the week","Patterns across this week’s pages: what lifted you, what drained you, where to focus next.",'<div class="act"><button class="btn" id="weekGo">Read this week</button></div><div id="weekOut"></div>',"flush")+
 '</div><div class="leaf">'+RH("Talk it through","Private · your account")+
@@ -1089,7 +1089,7 @@ P("Read the week","Patterns across this week’s pages: what lifted you, what dr
 '<div class="quick" id="quick"><button class="btn sm" data-q="I’m feeling low today and I’m not sure why.">I’m feeling low</button><button class="btn sm" data-q="I keep avoiding win 1. Help me get started in the next ten minutes.">I’m stuck on win 1</button><button class="btn sm" data-q="Help me plan the next 90 minutes around my energy.">Plan my next 90 minutes</button><button class="btn sm" data-q="I want to reframe a thought that keeps pulling me down.">Reframe a thought</button><button class="btn sm" data-q="I’m anxious right now. Can you walk me through something calming?">Help me calm down</button></div>'+
 '<div class="ask">'+WR('<textarea id="askIn" rows="2" spellcheck="true" placeholder="Write to Margin…" aria-label="Message to Margin"></textarea>')+'<button class="btn pri" id="askGo">Send</button></div>'+
 '<div class="act" style="margin-top:8px"><button class="btn ghost sm" id="chatClr">Clear conversation</button></div>'+
-'<p class="fine">Margin is an AI and can get things wrong. It’s a journaling companion, not a therapist or a crisis service. If you’re struggling for more than a couple of weeks, talk to someone you trust or a counsellor. In India, <a href="tel:14416">Tele-MANAS 14416</a> is free and open 24/7.</p>'+
+'<p class="fine mnote">Margin is AI (OpenAI), not a therapist. In crisis? <a href="tel:14416">Call 14416</a>.</p>'+
 '</div></div>';
 
 $("eng").addEventListener("click",onEngClick);
@@ -1109,12 +1109,13 @@ function openChat(open){
 }
 /* Margin lives in a chat window; the mood chart and readings sit under the weekly review. */
 (function(){
+ var BOT='<svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14V7" stroke="#8a5a48" stroke-width="3" stroke-linecap="round"/><path class="beat" d="M32 10c-6-3-6-9-2.5-9 1.4 0 2.2.9 2.5 1.8.3-.9 1.1-1.8 2.5-1.8 3.5 0 3.5 6-2.5 9z" fill="#e0665a"/><rect x="3" y="28" width="8" height="16" rx="4" fill="#e0997c"/><rect x="53" y="28" width="8" height="16" rx="4" fill="#e0997c"/><rect x="8" y="14" width="48" height="44" rx="19" fill="#fbeedd" stroke="#e0997c" stroke-width="3"/><rect x="15" y="23" width="34" height="24" rx="11" fill="#3b2c28"/><g class="eyes" fill="#ffe9c9"><circle cx="24" cy="33" r="3.6"/><circle cx="40" cy="33" r="3.6"/></g><path d="M27 40q5 4 10 0" fill="none" stroke="#ffe9c9" stroke-width="2.4" stroke-linecap="round"/><circle cx="19" cy="40" r="2.6" fill="#f08f86"/><circle cx="45" cy="40" r="2.6" fill="#f08f86"/></svg>';
  var leaves=$("p-mind").querySelectorAll(".leaf"),box=document.createElement("div"),btn=document.createElement("button"),mood=document.createElement("div");
  box.id="margin";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-label","Chat with Margin");
- box.innerHTML='<div class="mhead"><b>Margin</b><span>here to listen</span><button type="button" id="marginX" aria-label="Close chat">×</button></div><div class="mbody"></div>';
+ box.innerHTML='<div class="mhead">'+BOT+'<b>Margin</b><span>here to listen</span><button type="button" id="marginX" aria-label="Close chat">×</button></div><div class="mbody"></div>';
  ["safe","eng","log","quick"].forEach(function(id){box.lastChild.appendChild($(id))});
  var rest=$("askIn").closest(".ask");while(rest){var next=rest.nextElementSibling;box.lastChild.appendChild(rest);rest=next}
- btn.type="button";btn.id="marginBtn";btn.textContent="Talk to Margin";btn.setAttribute("aria-expanded","false");
+ btn.type="button";btn.id="marginBtn";btn.innerHTML=BOT;btn.setAttribute("aria-label","Chat with Margin");btn.title="Chat with Margin";btn.setAttribute("aria-expanded","false");
  mood.className="book";mood.style.marginTop="24px";mood.appendChild(leaves[0]);
  $("p-weekly").appendChild(mood);document.body.appendChild(box);document.body.appendChild(btn);$("p-mind").remove();
  btn.onclick=function(){openChat(box.hidden)};
